@@ -1,0 +1,26 @@
+Everywhere Modding SDK
+Copyright (c) 2026 Sylinko Inc. and The Everywhere Authors
+
+This packaging repository distributes scripts, workflow definitions, and
+documentation under the Apache License, Version 2.0 (see LICENSE).
+
+The Git submodule under Everywhere/ tracks the upstream repository:
+  https://github.com/Sylinko/Everywhere
+
+License Scope Separation:
+- Only the designated SDK, contract, versioning, packaging, and testing projects
+  within the Everywhere/ submodule (including Everywhere.Versioning,
+  Everywhere.Modding.Abstractions, Everywhere.Modding.Packaging,
+  Everywhere.Modding.Sdk, Everywhere.Modding.Testing, and
+  Everywhere.Modding.Testing.NUnit, as identified by each directory's LICENSE file)
+  are licensed under Apache-2.0 and packaged by this repository.
+- The Everywhere desktop host application and first-party mods inside the
+  Everywhere/ submodule remain licensed under GNU AGPL-3.0-only (subject to the
+  Mod Interface Additional Permission in Everywhere/EXCEPTIONS) or a separate
+  commercial license (see Everywhere/LICENSE-COMMERCIAL.md).
+- Reserved brand names, logos, and artwork in Everywhere/ remain excluded from
+  open-source code licenses under Everywhere/TRADEMARK.md.
+- Bundled third-party build and testing components distributed inside the
+  published NuGet packages (such as Avalonia and CommunityToolkit.Mvvm) remain
+  governed by their respective MIT licenses, reproduced in the
+  THIRD-PARTY-NOTICES.txt file included inside those packages.

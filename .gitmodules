@@ -1,0 +1,4 @@
+[submodule "Everywhere"]
+	path = Everywhere
+	url = https://github.com/Sylinko/Everywhere.git
+	branch = feat/mod

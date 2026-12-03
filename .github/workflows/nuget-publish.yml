@@ -1,0 +1,113 @@
+name: Release NuGet Packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "NuGet package version without leading v (e.g. 1.0.0-beta.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: sdk-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Pack, verify, and publish to NuGet.org
+    runs-on: ubuntu-24.04
+    environment: nuget
+
+    steps:
+      - name: Checkout repository and Everywhere submodule
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+          fetch-depth: 0
+          submodules: recursive
+          lfs: true
+          persist-credentials: false
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: Everywhere/global.json
+
+      - name: Prepare release metadata
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name }}' -eq 'release') {
+            $rawTag = '${{ github.event.release.tag_name }}'
+            if ([string]::IsNullOrWhiteSpace($rawTag)) {
+              throw 'GitHub release tag_name is empty.'
+            }
+            $packageVersion = $rawTag -replace '^v', ''
+            $eventJson = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw -Encoding utf8 | ConvertFrom-Json
+            $release = $eventJson.release
+            $releaseNotes = [string]$release.body
+            if ([string]::IsNullOrWhiteSpace($releaseNotes) -or $releaseNotes.Length -gt 35000) {
+              $releaseNotes = [string]$release.html_url
+            }
+          }
+          else {
+            $packageVersion = '${{ inputs.version }}' -replace '^v', ''
+            $releaseNotes = "https://github.com/${{ github.repository }}/releases/tag/v$packageVersion"
+          }
+
+          if ($packageVersion -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$') {
+            throw "Invalid NuGet semantic version '$packageVersion'."
+          }
+
+          $escapedNotes = $releaseNotes.Replace('%', '%25').Replace('@', '%40')
+          $copyright = "Copyright $((Get-Date).ToUniversalTime().Year) Sylinko"
+
+          "PACKAGE_VERSION=$packageVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "COPYRIGHT=$copyright" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+          $delimiter = "EOF_$([Guid]::NewGuid().ToString('N'))"
+          @(
+            "PackageReleaseNotes<<$delimiter"
+            $escapedNotes
+            $delimiter
+          ) | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Pack SDK and testing packages
+        run: bash scripts/pack.sh "${{ env.PACKAGE_VERSION }}" artifacts
+
+      - name: Run Everywhere.Modding.Tests
+        run: dotnet test Everywhere/tests/Everywhere.Modding.Tests/Everywhere.Modding.Tests.csproj -c Release
+
+      - name: NuGet login (Trusted Publishing)
+        id: nuget_login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push packages to NuGet.org
+        run: |
+          shopt -s nullglob
+          pkgs=(artifacts/*.nupkg)
+          if [[ ${#pkgs[@]} -eq 0 ]]; then
+            echo "No .nupkg files found under artifacts/" >&2
+            exit 1
+          fi
+          for pkg in "${pkgs[@]}"; do
+            dotnet nuget push "$pkg" \
+              --api-key "${{ steps.nuget_login.outputs.NUGET_API_KEY }}" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          done
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: everywhere-modding-sdk-${{ env.PACKAGE_VERSION }}
+          path: artifacts/*.*nupkg
+          if-no-files-found: error

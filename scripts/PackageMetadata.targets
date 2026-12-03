@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup Condition="'$(IsPackable)' != 'false' And ('$(MSBuildProjectName)' == 'Everywhere.Modding.Sdk' Or '$(MSBuildProjectName)' == 'Everywhere.Modding.Testing' Or '$(MSBuildProjectName)' == 'Everywhere.Modding.Testing.NUnit')">
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile Condition="Exists('$(EverywhereSdkRepoRoot)/docs/nuget/$(MSBuildProjectName).README.md')">README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/Sylinko/Everywhere.Modding.Sdk</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Sylinko/Everywhere</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsPackable)' != 'false' And '$(EverywhereSdkRepoRoot)' != '' And ('$(MSBuildProjectName)' == 'Everywhere.Modding.Sdk' Or '$(MSBuildProjectName)' == 'Everywhere.Modding.Testing' Or '$(MSBuildProjectName)' == 'Everywhere.Modding.Testing.NUnit')">
+    <None Include="$(EverywhereSdkRepoRoot)/assets/icon.png" Pack="true" PackagePath="" Visible="false" />
+    <None Include="$(EverywhereSdkRepoRoot)/docs/nuget/$(MSBuildProjectName).README.md" Pack="true" PackagePath="README.md" Visible="false" Condition="Exists('$(EverywhereSdkRepoRoot)/docs/nuget/$(MSBuildProjectName).README.md')" />
+  </ItemGroup>
+</Project>
