@@ -82,7 +82,7 @@ Under the **Everywhere Mod Interface Additional Permission** ([GNU AGPLv3 Sectio
 Under [`TRADEMARK.md`](https://github.com/Sylinko/Everywhere/blob/feat/mod/TRADEMARK.md):
 
 - You may state factual compatibility with Everywhere (e.g., *"MyMod for Everywhere"* or *"Compatible with Everywhere"*).
-- Do **not** use the `everywhere.*` or `sylinko.*` mod identifier prefixes for third-party mods, packages, or unofficial repositories.
+- Do **not** use `everywhere` (or any `everywhere.`, `everywhere-`, or `everywhere_` prefix) or any identifier containing `sylinko` (in any position) for third-party mods, packages, source identifiers, or unofficial repositories.
 - Do **not** reuse reserved Sylinko logos, icons, banners, or present third-party mods as official or endorsed by Sylinko Inc. without written permission.
 
 ### Contributions and Issues
