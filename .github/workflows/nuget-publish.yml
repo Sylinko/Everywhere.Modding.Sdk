@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "NuGet package version without leading v (e.g. 1.0.0-beta.1)"
+        description: "NuGet package version without leading v"
         required: true
         type: string
 

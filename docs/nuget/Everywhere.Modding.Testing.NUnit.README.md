@@ -4,7 +4,7 @@ NUnit test adapter attribute (`[EverywhereModTest]`) for running mod integration
 
 ## Quick Start
 
-Reference `Everywhere.Modding.Testing.NUnit` alongside `NUnit` and decorate test methods with `[EverywhereModTest]`:
+Configure your test `.csproj` with `Everywhere.Modding.Sdk` (`<EverywhereModRole>Test</EverywhereModRole>` and `<EverywhereTestedMod>`), add `Everywhere.Modding.Testing.NUnit` (`dotnet add package Everywhere.Modding.Testing.NUnit --prerelease`), and decorate test methods with `[EverywhereModTest]`:
 
 ```csharp
 using Everywhere.Modding.Testing;
@@ -24,19 +24,17 @@ public class HelloModTests
 
 ## Attribute Options
 
-- `RunOnUIThread` (default `true`): Dispatches the test method onto Avalonia's headless UI thread.
+- `RunOnUIThread` (default `true`): Dispatches the test method inside Avalonia's headless UI dispatcher pump.
 - `OnlyDevMods` (default `true`): Loads only staged/dev mods instead of all built-in host mods.
-- `AutoLoadStagedMods` (default `true`): Automatically loads staged or `DevModPaths` mods before test execution.
-- `AllowModLoadFailure`: Allows the test body to run even when a dev mod intentionally fails activation.
+- `AutoLoadStagedMods` (default `true`): Automatically loads staged or `DevModPaths` mods before test execution (set `false` to pre-seed `GetModDataDirectory(modId)` before importing).
+- `AllowModLoadFailure` (default `false`): Allows the test body to inspect state when a dev mod intentionally fails activation.
 - `DevModPaths`: Overrides assembly-metadata staged mod paths per test method.
 
-## Related Packages
+## Related Packages & Documentation
 
 - [`Everywhere.Modding.Testing`](https://www.nuget.org/packages/Everywhere.Modding.Testing) — Core `ModTestHost` and `IModTestContext` harness.
-- [`Everywhere.Modding.Sdk`](https://www.nuget.org/packages/Everywhere.Modding.Sdk) — MSBuild SDK for building and packaging `.emod` mods.
-
-## Documentation & License
-
+- [`Everywhere.Modding.Sdk`](https://www.nuget.org/packages/Everywhere.Modding.Sdk) — MSBuild SDK for building, testing, and packaging `.zip` mods.
+- Mod Testing Architecture Guide: <https://github.com/Sylinko/Everywhere/blob/main/docs/Modding/Testing.md>
+- AI Agent Guide (`everywhere-mod` skill): <https://github.com/Sylinko/skills/tree/main/skills/everywhere-mod>
 - SDK Packaging Repository: <https://github.com/Sylinko/Everywhere.Modding.Sdk>
-- Upstream Everywhere Source: <https://github.com/Sylinko/Everywhere>
 - License: Apache-2.0
