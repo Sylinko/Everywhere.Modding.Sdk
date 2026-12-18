@@ -122,7 +122,16 @@ for pkg_id, is_sdk in packages:
             if req not in names:
                 raise SystemExit(f"{nupkg_path}: missing required entry '{req}'")
         if is_sdk:
-            for req in ("Sdk/Sdk.props", "Sdk/Sdk.targets", "tools/net11.0/Everywhere.Modding.Sdk.dll"):
+            for req in (
+                "Sdk/Sdk.props",
+                "Sdk/Sdk.targets",
+                "Sdk/ModTest.targets",
+                "Sdk/BundledAvalonia.targets",
+                "Sdk/AvaloniaItemSchema.xaml",
+                "Sdk/AvaloniaRules.Project.xml",
+                "tools/net11.0/Everywhere.Modding.Sdk.dll",
+                "tools/net11.0/bundled/avalonia/AvaloniaVersion.props",
+            ):
                 if req not in names:
                     raise SystemExit(f"{nupkg_path}: missing SDK entry '{req}'")
 

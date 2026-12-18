@@ -40,7 +40,7 @@ To keep documentation evergreen across rapid releases, examples below use `<sdk-
 3. **Inspect Restored Artifacts as the Ground Truth**:
    - **Host descriptor**: Read `<EverywhereHost>/mod-host.json` (`<EverywhereHost>/Contents/MonoBundle/mod-host.json` on macOS `.app` bundles) to verify the exact `hostVersion`, `modApiVersion`, target framework, and exported host assemblies.
    - **MSBuild properties, items & targets**: After `dotnet restore`, inspect `Sdk/Sdk.props`, `Sdk/Sdk.targets`, and `Sdk/ModTest.targets` inside your NuGet global-packages folder (`~/.nuget/packages/everywhere.modding.sdk/<sdk-version>/` or `%USERPROFILE%\.nuget\packages\everywhere.modding.sdk\<sdk-version>\`) to explore every supported `<EverywhereMod*>` setting and bundled generator toggle.
-   - **CLI subcommands**: Run `dotnet <sdk-package-dir>/tools/<tfm>/Everywhere.Modding.Sdk.dll` without arguments to print the exact command synopsis (`import`, `check`, `stage`, `pack`, `merge`, `keygen`, `build-index`).
+   - **CLI subcommands**: Run `dotnet <sdk-package-dir>/tools/<tfm>/Everywhere.Modding.Sdk.dll` without arguments to print the exact command synopsis (`import`, `resolve-deps`, `check`, `stage`, `pack`, `merge`, `keygen`, `build-index`).
 
 ## Quick Start
 
@@ -67,7 +67,7 @@ To keep documentation evergreen across rapid releases, examples below use `<sdk-
 </Project>
 ```
 
-Pair with a gitignored `Everywhere.local.props` pointing `<EverywhereHost>` to a local Everywhere installation directory (or `.app` bundle on macOS; add `<EverywhereHostVersion>` when referencing host implementation assemblies beyond `Everywhere.Modding.Abstractions`), then build and pack the `.zip` archive:
+Pair with a gitignored `Everywhere.local.props` pointing `<EverywhereHost>` to a local Everywhere installation directory (or `.app` bundle on macOS; add `<EverywhereHostVersion>` when referencing host implementation assemblies beyond `Everywhere.Modding.Abstractions`), declare any cross-mod API dependencies deterministically with `<EverywhereModDependency Include="everywhere.api" />` (or explicit `Project` / `Package` paths; the SDK resolves assemblies plus bundled `.xml` docs automatically), then build and pack the `.zip` archive:
 
 ```bash
 dotnet build -c Release -t:EverywherePack
@@ -75,7 +75,7 @@ dotnet build -c Release -t:EverywherePack
 
 ### 2. Minimal Mod Test Project (`MyMod.Tests.csproj`)
 
-Use `Everywhere.Modding.Sdk` with `<EverywhereModRole>Test</EverywhereModRole>` so MSBuild automatically imports host references, stages `<EverywhereTestedMod>`, and generates the headless `HostAssemblyBootstrap` initializer:
+Use `Everywhere.Modding.Sdk` with `<EverywhereModRole>Test</EverywhereModRole>` so MSBuild automatically imports host references, stages `<EverywhereTestedMod>` along with its transitive `<EverywhereModDependency>` targets in dependency-first order, preloads headless `ChatWindow` resources, and generates the headless `HostAssemblyBootstrap` initializer:
 
 ```xml
 <Project Sdk="Everywhere.Modding.Sdk/<sdk-version>">

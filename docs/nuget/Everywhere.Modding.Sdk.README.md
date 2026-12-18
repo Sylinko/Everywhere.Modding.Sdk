@@ -47,9 +47,9 @@ dotnet build -c Release -t:EverywherePack
 
 ## Included Capabilities
 
-- **MSBuild SDK (`Sdk.props` / `Sdk.targets`)**: Imports Everywhere host assemblies (`Private="false"`), attaches bundled Avalonia/MVVM/Configuration/I18N build tasks and source generators, validates manifests and assembly references, stages mod outputs (`EverywhereStage`), and creates `.zip` packages (`EverywherePack`).
-- **Test Integration (`ModTest.targets`)**: Enabled via `<EverywhereModRole>Test</EverywhereModRole>` to stage `<EverywhereTestedMod>` projects and emit `HostAssemblyBootstrap` metadata for `Everywhere.Modding.Testing`.
-- **CLI Tooling (`tools/<tfm>/Everywhere.Modding.Sdk.dll`)**: Supports `import`, `check`, `stage`, `pack`, `merge`, `keygen`, and `format: 2` `build-index` (with cold version sharding, external icons up to 256 KiB, and ECDSA P-256 signing).
+- **MSBuild SDK (`Sdk.props` / `Sdk.targets`)**: Imports Everywhere host assemblies (`Private="false"`), attaches bundled Avalonia/MVVM/Configuration/I18N build tasks, IDE XAML schemas (`AvaloniaItemSchema.xaml`, `AvaloniaRules.Project.xml`), and source generators, deterministically resolves `<EverywhereModDependency Include="..." />` across host built-in mods (`PEReader`) and explicit `Project` / `Package` paths (with `<EverywhereModIncludeXmlDocumentation>` support), validates manifests and assembly references, stages mod outputs (`EverywhereStage`), and creates `.zip` packages (`EverywherePack`).
+- **Test Integration (`ModTest.targets`)**: Enabled via `<EverywhereModRole>Test</EverywhereModRole>` to stage `<EverywhereTestedMod>` projects alongside transitive `<EverywhereModDependency>` stages in dependency-first order and emit `HostAssemblyBootstrap` metadata for `Everywhere.Modding.Testing`.
+- **CLI Tooling (`tools/<tfm>/Everywhere.Modding.Sdk.dll`)**: Supports `import`, `resolve-deps`, `check`, `stage`, `pack`, `merge`, `keygen`, and `format: 2` `build-index` (with cold version sharding, external icons up to 256 KiB, and ECDSA P-256 signing).
 
 ## Related Packages & Resources
 

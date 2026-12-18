@@ -21,7 +21,7 @@ await ModTestHost.RunAsync(async host =>
 
 ## Included Capabilities
 
-- **`ModTestHost` & `IModTestContext`**: Launches an isolated `HeadlessUnitTestSession` (Avalonia Headless + Skia) with an in-process `ModManager` and per-test writable `DataDirectory`.
+- **`ModTestHost` & `IModTestContext`**: Launches an isolated `HeadlessUnitTestSession` (Avalonia Headless + Skia) with preloaded core settings and `ChatWindow` resources (enabling headless UI tests for `everywhere.api` extensions), an in-process `ModManager`, and per-test writable `DataDirectory`.
 - **`ModTestHostOptions`**: Controls `HostDirectory`, `DevModPaths`, `IsOnlyDevMods`, `ShouldAutoLoadStagedMods`, `ConfigureServices`, and `EngineOptions`.
 - **`HostAssemblyBootstrap`**: Automatically resolves host assemblies and native dependencies from the configured Everywhere installation (`<EverywhereHost>`).
 
